@@ -1,3 +1,21 @@
+# BOTH MASKS REMOVED, MEASURED ON A CLEAN CHECKOUT OF THE TRACKED TREE.
+#
+# UNLIKE ITS SIBLING REPOS, THIS JOB WAS GENUINELY GREEN. flake8 is not masked
+# here and it passes (0 findings, exit 0), so the `|| true` on mypy and pytest
+# was suppressing real signals in a run that otherwise succeeded.
+#
+#   flake8   0 findings, exit 0. Already unmasked, and it passes.
+#   mypy     4 errors in 2 files, exit 1. Including src/session.py:233
+#            `"setattr" does not return a value` and src/session.py:364
+#            `Argument 1 to "generate_and_save" has incompatible type "str";
+#            expected Literal['delta','theta','alpha','beta','gamma']`.
+#   pytest   146 passed, 11 failed, exit 1. Across tests/test_ws_api.py,
+#            tests/test_tts_client.py, tests/test_deviation.py, tests/test_session.py
+#            and others.
+#
+# So this commit turns one green-with-blind-spots run into one that reports what
+# it finds. Both failures are real code defects and are the operator's to fix;
+# nothing here suppresses them, and no mask is left behind to hide them again.
 name: CI
 
 on:
@@ -26,6 +44,6 @@ jobs:
     - name: Lint with flake8
       run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=.git,__pycache__,.venv
     - name: Type check with mypy
-      run: mypy . --ignore-missing-imports --exclude venv --exclude .venv || true
+      run: mypy . --ignore-missing-imports --exclude venv --exclude .venv
     - name: Test with pytest
-      run: pytest -v || true
+      run: pytest -v
